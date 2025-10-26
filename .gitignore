@@ -41,3 +41,131 @@ Icon
 Network Trash Folder
 Temporary Items
 .apdisk
+
+# =========================
+# Build Files
+# =========================
+
+# Build directory
+build/
+bin/
+lib/
+
+# Object files
+*.o
+*.obj
+*.lo
+*.slo
+
+# Compiled Dynamic libraries
+*.so
+*.so.*
+*.dylib
+*.dll
+
+# Compiled Static libraries
+*.a
+*.lib
+*.la
+
+# Executables
+*.exe
+*.out
+*.app
+scemi_test
+scemi_test_cpp
+
+# =========================
+# Simulation Files
+# =========================
+
+# SystemVerilog/Verilog
+*.vcd
+*.vpd
+*.fsdb
+*.log
+*.wlf
+*.ucdb
+transcript
+vsim.wlf
+work/
+*.daidir/
+csrc/
+simv*
+AN.DB/
+inter.vpd
+
+# Questa/ModelSim
+modelsim.ini
+*.mpf
+*.mti
+
+# VCS
+*.vdb
+ucli.key
+
+# Xcelium
+xcelium.d/
+*.shm/
+*.diag
+INCA_libs/
+
+# Verilator
+obj_dir/
+*.mk
+*.d
+
+# =========================
+# IDE Files
+# =========================
+
+# VSCode
+.vscode/
+*.code-workspace
+
+# CLion / IntelliJ
+.idea/
+cmake-build-*/
+
+# Eclipse
+.cproject
+.project
+.settings/
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# =========================
+# CMake Files
+# =========================
+
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+*.cmake
+!CMakeLists.txt
+!cmake/SCEMIConfig.cmake.in
+# Note: Top-level Makefile is kept in repo, generated Makefiles are ignored
+
+# =========================
+# Misc
+# =========================
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+
+# Core dumps
+core
+core.*
+
+# Logs
+*.log

@@ -1,0 +1,9 @@
+# =============================================================================
+# SCEMI Dynamic Pipes CMake Configuration File
+# =============================================================================
+
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/SCEMITargets.cmake")
+
+check_required_components(SCEMI)
