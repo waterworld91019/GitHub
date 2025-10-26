@@ -1,0 +1,112 @@
+# =============================================================================
+# SCEMI Dynamic Pipes - Makefile for OOP Version with chandle
+# =============================================================================
+
+# C++ compiler
+CXX         := g++
+CXXFLAGS    := -std=c++11 -Wall -Wextra -O2 -fPIC
+CXXLIBS     := -lpthread
+
+# Directories
+SRC_DIR     := src
+INC_DIR     := $(SRC_DIR)/include
+DPI_DIR     := $(SRC_DIR)/dpi
+BUILD_DIR   := build
+EXAMPLES    := examples/oop_version
+RTL_DIR     := rtl
+
+# Source files for OOP version
+DPI_OOP_SRC := $(DPI_DIR)/scemi_pipe_manager_oop.cpp
+DPI_OOP_HDR := $(INC_DIR)/scemi_dpi_oop.h $(INC_DIR)/scemi_types.h
+TEST_OOP_SRC := $(EXAMPLES)/scemi_oop_test.cpp
+
+# Output files
+DPI_OOP_LIB := $(BUILD_DIR)/libscemi_dpi_oop.so
+TEST_OOP_EXE := $(BUILD_DIR)/scemi_oop_test
+
+# Simulator
+SIM         ?= questa
+
+.PHONY: all lib test run_test clean help
+
+# Default target
+all: lib test
+
+# Build OOP DPI library
+lib: $(DPI_OOP_LIB)
+
+$(DPI_OOP_LIB): $(DPI_OOP_SRC) $(DPI_OOP_HDR) | $(BUILD_DIR)
+	@echo "Building OOP DPI library with chandle support..."
+	$(CXX) $(CXXFLAGS) -shared -o $@ \
+		-I$(INC_DIR) \
+		$(DPI_OOP_SRC) \
+		$(CXXLIBS)
+	@echo "OOP DPI library built: $@"
+
+# Build C++ standalone test
+test: $(TEST_OOP_EXE)
+
+$(TEST_OOP_EXE): $(TEST_OOP_SRC) $(DPI_OOP_SRC) $(DPI_OOP_HDR) | $(BUILD_DIR)
+	@echo "Building OOP test program..."
+	$(CXX) $(CXXFLAGS) -o $@ \
+		-I$(INC_DIR) \
+		$(TEST_OOP_SRC) \
+		$(DPI_OOP_SRC) \
+		$(CXXLIBS)
+	@echo "OOP test program built: $@"
+
+# Run C++ standalone test
+run_test: $(TEST_OOP_EXE)
+	@echo "Running OOP test..."
+	$(TEST_OOP_EXE)
+
+# Compile SystemVerilog OOP testbench
+compile_sv: $(DPI_OOP_LIB)
+	@echo "Compiling SystemVerilog OOP testbench..."
+ifeq ($(SIM),questa)
+	cd $(BUILD_DIR) && \
+	vlog -sv +incdir+../$(RTL_DIR)/scemi \
+		../$(RTL_DIR)/scemi/scemi_types.svh \
+		../$(RTL_DIR)/scemi_oop/scemi_pipe_pkg.sv \
+		../$(EXAMPLES)/scemi_oop_tb.sv
+	@echo "Compilation complete"
+endif
+
+# Run simulation
+sim: compile_sv
+	@echo "Running OOP simulation..."
+ifeq ($(SIM),questa)
+	cd $(BUILD_DIR) && \
+	vsim -sv_lib $(DPI_OOP_LIB:$(BUILD_DIR)/lib%.so=%) \
+		scemi_oop_tb -do "run -all; quit"
+endif
+
+# Create build directory
+$(BUILD_DIR):
+	@mkdir -p $(BUILD_DIR)
+
+# Clean
+clean:
+	@echo "Cleaning..."
+	rm -rf $(BUILD_DIR)
+	rm -f *.vcd *.log transcript vsim.wlf
+	rm -rf work
+	@echo "Clean complete"
+
+# Help
+help:
+	@echo "SCEMI OOP Dynamic Pipes - Makefile"
+	@echo ""
+	@echo "Targets:"
+	@echo "  all          - Build library and test (default)"
+	@echo "  lib          - Build OOP DPI library with chandle"
+	@echo "  test         - Build C++ test program"
+	@echo "  run_test     - Run C++ test"
+	@echo "  compile_sv   - Compile SystemVerilog testbench"
+	@echo "  sim          - Run simulation"
+	@echo "  clean        - Remove build artifacts"
+	@echo ""
+	@echo "Example:"
+	@echo "  make -f Makefile.oop all"
+	@echo "  make -f Makefile.oop run_test"
+	@echo "  make -f Makefile.oop sim SIM=questa"
